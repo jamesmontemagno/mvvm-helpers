@@ -1,6 +1,7 @@
 ﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System.Collections.Generic;
 using System.Collections.Specialized;
+using System.Linq;
 
 namespace MvvmHelpers.UnitTests
 {
@@ -187,6 +188,31 @@ namespace MvvmHelpers.UnitTests
 
 			// the collection should not be modified if the source items are not found
 			Assert.IsTrue(collection.Count == 6, "collection was mutated");
+		}
+
+		[TestMethod]
+		public void AddRangeShouldHaveCorrectDataInCollectionChanged()
+		{
+			var collection = new ObservableRangeCollection<int>(new[] { 1, 2, 3 });
+			var addedData = new List<int> { 4, 5 };
+			var mergedData = collection.Concat(addedData).ToList();
+
+			collection.CollectionChanged += (s, e) =>
+			{
+				Assert.AreEqual(addedData.Count, e.NewItems.Count);
+				for (var i = 0; i < addedData.Count; i++)
+				{
+					Assert.AreEqual(addedData[i], (int)e.NewItems[i]);
+				}
+			};
+
+			collection.AddRange(addedData.Where(x => !collection.Contains(x)));
+
+			Assert.IsTrue(collection.Count == mergedData.Count);
+			for (var i = 0; i < mergedData.Count; i++)
+			{
+				Assert.AreEqual(mergedData[i], collection[i]);
+			}
 		}
 	}
 }
